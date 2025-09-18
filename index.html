@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stylish Image Gallery - Enhanced</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <style>
+        /* Add animated gradient background */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Montserrat', 'Segoe UI', sans-serif;
+            animation: gradientBG 16s ease infinite;
+            background: linear-gradient(-45deg, #ffecd2, #fcb69f, #ff6f61, #fcb69f, #e0c3fc);
+            background-size: 400% 400%;
+        }
+        @keyframes gradientBG {
+            0% {background-position:0% 50%;}
+            50% {background-position:100% 50%;}
+            100% {background-position:0% 50%;}
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            margin: 40px auto;
+            background: rgba(255,255,255,0.92);
+            border-radius: 18px;
+            box-shadow: 0 6px 32px rgba(64,37,37,0.17);
+            padding: 32px 24px 48px 24px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 1.2s;
+        }
+
+        .heading {
+            text-align: center;
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: #ff6f61;
+            letter-spacing: 2px;
+        }
+        .sub-heading {
+            text-align: center;
+            font-size: 1.15rem;
+            margin-bottom: 26px;
+            color: #333;
+        }
+        /* Search bar */
+        .search-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 26px;
+        }
+        .search-bar input {
+            width: 340px;
+            padding: 11px 18px;
+            border-radius: 20px;
+            border: 1px solid #ff6f61;
+            font-size: 1rem;
+            outline: none;
+            transition: box-shadow 0.2s;
+        }
+        .search-bar input:focus {
+            box-shadow: 0 2px 16px rgba(255,111,97,0.12);
+        }
+
+        /* Filter Buttons */
+        .filters {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .filter-btn {
+            padding: 10px 30px;
+            margin: 0 12px;
+            font-size: 17px;
+            background: linear-gradient(135deg, #ff6f61 0%, #fcb69f 100%);
+            color: #fff;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.22s, box-shadow 0.22s;
+            box-shadow: 0 2px 12px rgba(255,111,97,0.10);
+            font-weight: 600;
+        }
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #fcb69f 0%, #ff6f61 100%);
+            transform: scale(1.09) translateY(-3px);
+            box-shadow: 0 6px 18px rgba(255,111,97,0.18);
+        }
+
+        /* Gallery Grid */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 28px;
+            margin-top: 10px;
+        }
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+            background: #fff;
+            animation: itemFadeIn 0.9s;
+            transition: transform 0.36s, box-shadow 0.36s;
+        }
+        .gallery-item:hover {
+            transform: scale(1.05) rotate(-1deg);
+            box-shadow: 0 12px 40px rgba(255,111,97,0.22);
+        }
+        .gallery-img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            transition: opacity 0.3s, filter 0.3s;
+            filter: grayscale(10%) contrast(1.1);
+        }
+        .gallery-item:hover .gallery-img {
+            filter: none;
+            opacity: 0.89;
+        }
+        @keyframes itemFadeIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(28px);}
+            100% { opacity: 1; transform: scale(1) translateY(0);}
+        }
+        /* Category Badge */
+        .badge {
+            position: absolute;
+            top: 14px; left: 14px;
+            background: #ff6f61;
+            color: #fff;
+            padding: 5px 16px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            box-shadow: 0 1px 6px rgba(255,111,97,0.11);
+            z-index: 10;
+        }
+
+        /* Like and Share Buttons */
+        .actions {
+            position: absolute;
+            top: 14px; right: 14px;
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+        }
+        .icon-btn {
+            background: rgba(255,111,97,0.8);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            padding: 7px 11px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            box-shadow: 0 1px 8px rgba(255,111,97,0.17);
+            transition: background 0.2s, transform 0.22s;
+        }
+        .icon-btn.active, .icon-btn:hover {
+            background: #ff6f61;
+            transform: scale(1.13);
+        }
+
+        .like-count {
+            font-size: 0.9rem;
+            color: #ff6f61;
+            margin-left: 4px;
+        }
+
+        /* Caption Effect */
+        .caption {
+            position: absolute;
+            bottom: 0;
+            left: 0; right: 0;
+            background: linear-gradient(0deg, rgba(255,111,97,0.95) 0%, rgba(255,111,97,0.15) 90%);
+            color: #fff;
+            padding: 13px 18px 7px 18px;
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .gallery-item:hover .caption {
+            opacity: 1;
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.86);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.7s;
+        }
+        .lightbox-content {
+            max-width: 90vw;
+            max-height: 80vh;
+            border-radius: 14px;
+            box-shadow: 0 6px 32px rgba(255,111,97,0.18);
+            outline: 4px solid #ff6f61;
+            transition: transform 0.3s;
+            animation: scaleUp 0.7s;
+        }
+        @keyframes scaleUp {
+            0% { transform: scale(0.85);}
+            100% { transform: scale(1);}
+        }
+        .close {
+            position: absolute;
+            top: 32px; right: 32px;
+            color: #fff;
+            font-size: 44px;
+            cursor: pointer;
+            z-index: 2100;
+            background: none;
+            border: none;
+            transition: color 0.2s;
+        }
+        .close:hover {
+            color: #ff6f61;
+        }
+        .prev, .next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg,#ff6f61 0%,#fcb69f 100%);
+            color: white;
+            font-size: 38px;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 2100;
+            transition: background 0.25s, transform 0.2s;
+        }
+        .prev:hover, .next:hover {
+            background: linear-gradient(135deg,#fcb69f 0%,#ff6f61 100%);
+            transform: scale(1.12) translateY(-50%);
+        }
+        .prev { left: 32px; }
+        .next { right: 32px; }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .gallery { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+            .gallery-img { height: 140px; }
+            .container { padding: 16px 6px 32px 6px;}
+        }
+        @media (max-width: 600px) {
+            .gallery { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+            .gallery-img { height: 80px; }
+            .filters {margin-bottom: 22px;}
+            .heading {font-size: 1.7rem;}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="heading">Stylish Image Gallery</div>
+        <div class="sub-heading">Share, Like and Explore Images by Category</div>
+        <div class="search-bar">
+            <input type="text" id="search" placeholder="Search images...">
+        </div>
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="nature">Nature</button>
+            <button class="filter-btn" data-filter="city">City</button>
+            <button class="filter-btn" data-filter="people">People</button>
+        </div>
+        <div class="gallery" id="gallery">
+            <!-- Nature -->
+            <div class="gallery-item nature" data-category="nature" data-name="Nature Beauty">
+                <span class="badge">Nature</span>
+                <div class="actions">
+                    <button class="icon-btn like-btn" title="Like"><i class="fa-solid fa-heart"></i> <span class="like-count">0</span></button>
+                    <button class="icon-btn share-btn" title="Share"><i class="fa-solid fa-share"></i></button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" alt="Nature 1" class="gallery-img">
+                <div class="caption">Nature Beauty</div>
+            </div>
+            <div class="gallery-item nature" data-category="nature" data-name="Mountain View">
+                <span class="badge">Nature</span>
+                <div class="actions">
+                    <button class="icon-btn like-btn" title="Like"><i class="fa-solid fa-heart"></i> <span class="like-count">0</span></button>
+                    <button class="icon-btn share-btn" title="Share"><i class="fa-solid fa-share"></i></button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=600&q=80" alt="Nature 2" class="gallery-img">
+                <div class="caption">Mountain View</div>
+            </div>
+            <!-- City -->
+            <div class="gallery-item city" data-category="city" data-name="Urban Street">
+                <span class="badge">City</span>
+                <div class="actions">
+                    <button class="icon-btn like-btn" title="Like"><i class="fa-solid fa-heart"></i> <span class="like-count">0</span></button>
+                    <button class="icon-btn share-btn" title="Share"><i class="fa-solid fa-share"></i></button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=600&q=80" alt="City 1" class="gallery-img">
+                <div class="caption">Urban Street</div>
+            </div>
+            <div class="gallery-item city" data-category="city" data-name="Night Lights">
+                <span class="badge">City</span>
+                <div class="actions">
+                    <button class="icon-btn like-btn" title="Like"><i class="fa-solid fa-heart"></i> <span class="like-count">0</span></button>
+                    <button class="icon-btn share-btn" title="Share"><i class="fa-solid fa-share"></i></button>
+                </div>
+                <img src="e.jpg" alt="Nature 1" class="gallery-img">
+                <div class="caption">Night Lights</div>
+            </div>
+            <!-- People -->
+            <div class="gallery-item people" data-category="people" data-name="Smiling Faces">
+                <span class="badge">People</span>
+                <div class="actions">
+                    <button class="icon-btn like-btn" title="Like"><i class="fa-solid fa-heart"></i> <span class="like-count">0</span></button>
+                    <button class="icon-btn share-btn" title="Share"><i class="fa-solid fa-share"></i></button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80" alt="People 1" class="gallery-img">
+                <div class="caption">Smiling Faces</div>
+            </div>
+            <div class="gallery-item people" data-category="people" data-name="Friends Together">
+                <span class="badge">People</span>
+                <div class="actions">
+                    <button class="icon-btn like-btn" title="Like"><i class="fa-solid fa-heart"></i> <span class="like-count">0</span></button>
+                    <button class="icon-btn share-btn" title="Share"><i class="fa-solid fa-share"></i></button>
+                </div>
+                <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=80" alt="People 2" class="gallery-img">
+                <div class="caption">Friends Together</div>
+            </div>
+        </div>
+    </div>
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="lightbox">
+        <button class="close" onclick="closeLightbox()">&times;</button>
+        <img class="lightbox-content" id="lightbox-img">
+        <button class="prev" onclick="changeImage(-1)">&#10094;</button>
+        <button class="next" onclick="changeImage(1)">&#10095;</button>
+    </div>
+    <script>
+        // === Gallery & Lightbox Functionality ===
+        let currentImageIndex = 0;
+        let filteredImages = [];
+        const gallery = document.getElementById('gallery');
+        const galleryItems = Array.from(gallery.querySelectorAll('.gallery-item'));
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('search');
+        // Prepare filteredImages initially for 'all'
+        function updateFilteredImages(category = 'all', search = '') {
+            filteredImages = [];
+            galleryItems.forEach((item, idx) => {
+                let matchesCategory = (category === 'all' || item.classList.contains(category));
+                let matchesSearch = (search === '' || item.getAttribute('data-name').toLowerCase().includes(search.toLowerCase()));
+                if (matchesCategory && matchesSearch) {
+                    filteredImages.push({ src: item.querySelector('img').src, item: item });
+                }
+            });
+        }
+        updateFilteredImages();
+        // Filter images by category and show only those
+        function filterGallery(category, search) {
+            galleryItems.forEach(item => {
+                let matchesCategory = (category === 'all' || item.classList.contains(category));
+                let matchesSearch = (search === '' || item.getAttribute('data-name').toLowerCase().includes(search.toLowerCase()));
+                if (matchesCategory && matchesSearch) {
+                    item.style.display = 'block';
+                    item.style.animation = 'itemFadeIn 0.8s';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            updateFilteredImages(category, search);
+        }
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const category = btn.getAttribute('data-filter');
+                const search = searchInput.value;
+                filterGallery(category, search);
+            });
+        });
+        searchInput.addEventListener('input', function () {
+            const category = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+            const search = searchInput.value;
+            filterGallery(category, search);
+        });
+        // Open lightbox on image click (only visible images)
+        galleryItems.forEach((item, idx) => {
+            item.querySelector('img').addEventListener('click', () => {
+                if (item.style.display !== 'none') {
+                    const category = document.querySelector('.filter-btn.active').getAttribute('data-filter');
+                    const search = searchInput.value;
+                    updateFilteredImages(category, search);
+                    const filteredIdx = filteredImages.findIndex(f => f.item === item);
+                    openLightbox(filteredIdx);
+                }
+            });
+        });
+        function openLightbox(index) {
+            currentImageIndex = index;
+            lightbox.style.display = 'flex';
+            lightboxImg.src = filteredImages[currentImageIndex].src;
+        }
+        function closeLightbox() {
+            lightbox.style.display = 'none';
+        }
+        function changeImage(direction) {
+            currentImageIndex += direction;
+            if (currentImageIndex < 0) currentImageIndex = filteredImages.length - 1;
+            else if (currentImageIndex >= filteredImages.length) currentImageIndex = 0;
+            lightboxImg.src = filteredImages[currentImageIndex].src;
+        }
+        // Close lightbox on click outside image
+        lightbox.addEventListener('click', function (e) {
+            if (e.target === lightbox) closeLightbox();
+        });
+        // Keyboard navigation for lightbox
+        document.addEventListener('keydown', function (e) {
+            if (lightbox.style.display === 'flex') {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') changeImage(-1);
+                if (e.key === 'ArrowRight') changeImage(1);
+            }
+        });
+        // Like button functionality
+        galleryItems.forEach(item => {
+            let likeBtn = item.querySelector('.like-btn');
+            let likeCount = item.querySelector('.like-count');
+            let liked = false;
+            likeBtn.addEventListener('click', function () {
+                liked = !liked;
+                likeBtn.classList.toggle('active', liked);
+                likeCount.textContent = liked ? '1' : '0';
+            });
+        });
+        // Share button functionality (copy link to clipboard)
+        galleryItems.forEach(item => {
+            let shareBtn = item.querySelector('.share-btn');
+            let imgSrc = item.querySelector('img').src;
+            shareBtn.addEventListener('click', function () {
+                navigator.clipboard.writeText(imgSrc);
+                shareBtn.classList.add('active');
+                shareBtn.title = "Copied!";
+                setTimeout(() => {
+                    shareBtn.classList.remove('active');
+                    shareBtn.title = "Share";
+                }, 1200);
+            });
+        });
+    </script>
+</body>
+</html>
